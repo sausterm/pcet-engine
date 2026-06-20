@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite both the software and the paper below."
+title: "pcet_engine: Nonadiabatic vibronic PCET rate prediction from molecular Hessians"
+abstract: >-
+  An open-source Python engine for predicting proton-coupled electron transfer
+  (PCET) rate constants and kinetic isotope effects from molecular Hessian data,
+  using Marcus theory with multi-channel Franck-Condon vibronic tunneling overlaps
+  (Hammes-Schiffer formalism). Includes a 28-system enzyme benchmark suite,
+  electrochemical PCET via Fermi-Dirac state averaging, Monte Carlo uncertainty
+  quantification, and a REST API.
+type: software
+authors:
+  - family-names: Austermann
+    given-names: Sloan
+    orcid: "https://orcid.org/0009-0000-9063-7491"
+    affiliation: "OmniSciences LLC"
+version: "0.1.0"
+license: MIT
+keywords:
+  - PCET
+  - proton-coupled electron transfer
+  - Marcus theory
+  - kinetic isotope effect
+  - vibronic coupling
+  - computational chemistry
+# After the Zenodo deposit is minted, paste the version DOI here (e.g. 10.5281/zenodo.XXXXXXXX)
+doi: "10.5281/zenodo.PLACEHOLDER"
+preferred-citation:
+  type: article
+  title: "Benchmarking Nonadiabatic Vibronic Rate Theory for Enzyme-Catalyzed Proton-Coupled Electron Transfer: Kinetic Isotope Effects Across 28 Systems"
+  authors:
+    - family-names: Austermann
+      given-names: Sloan
+      orcid: "https://orcid.org/0009-0000-9063-7491"
+  journal: "The Journal of Physical Chemistry B"
+  year: 2026
+  publisher:
+    name: "American Chemical Society"
+  notes: "Manuscript jp-2026-02891b. Add volume/issue/pages/DOI once assigned at proofs."

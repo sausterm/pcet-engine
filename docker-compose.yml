@@ -1,0 +1,30 @@
+version: "3.8"
+
+services:
+  pcet-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    ports:
+      - "8000:8000"
+    environment:
+      - PCET_ENV=development
+      - PCET_LOG_LEVEL=info
+      - PCET_WORKERS=2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # Landing page served by nginx (optional, for local preview)
+  landing:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./landing:/usr/share/nginx/html:ro
+    restart: unless-stopped
