@@ -5,7 +5,7 @@ abstract: >-
   An open-source Python engine for predicting proton-coupled electron transfer
   (PCET) rate constants and kinetic isotope effects from molecular Hessian data,
   using Marcus theory with multi-channel Franck-Condon vibronic tunneling overlaps
-  (Hammes-Schiffer formalism). Includes a 28-system enzyme benchmark suite,
+  (Hammes-Schiffer formalism). Includes a 26-system enzyme benchmark suite,
   electrochemical PCET via Fermi-Dirac state averaging, Monte Carlo uncertainty
   quantification, and a REST API.
 type: software
@@ -27,7 +27,7 @@ keywords:
 doi: "10.5281/zenodo.PLACEHOLDER"
 preferred-citation:
   type: article
-  title: "Benchmarking Nonadiabatic Vibronic Rate Theory for Enzyme-Catalyzed Proton-Coupled Electron Transfer: Kinetic Isotope Effects Across 28 Systems"
+  title: "Benchmarking Nonadiabatic Vibronic Rate Theory for Enzyme-Catalyzed Proton-Coupled Electron Transfer: Kinetic Isotope Effects Across 26 Systems"
   authors:
     - family-names: Austermann
       given-names: Sloan

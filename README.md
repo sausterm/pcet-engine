@@ -11,7 +11,7 @@ This is the open-source software and data companion to:
 
 > S. Austermann, *Benchmarking Nonadiabatic Vibronic Rate Theory for
 > Enzyme-Catalyzed Proton-Coupled Electron Transfer: Kinetic Isotope Effects
-> Across 28 Systems*, **J. Phys. Chem. B** (2026).
+> Across 26 Systems*, **J. Phys. Chem. B** (2026).
 
 See [**Reproducing the paper**](#reproducing-the-paper), [**Citation**](#citation),
 and [**License & patent**](#license--patent) below.
@@ -289,7 +289,7 @@ If you use this software, please cite both the paper and the software archive
   author  = {Austermann, Sloan},
   title   = {Benchmarking Nonadiabatic Vibronic Rate Theory for
              Enzyme-Catalyzed Proton-Coupled Electron Transfer:
-             Kinetic Isotope Effects Across 28 Systems},
+             Kinetic Isotope Effects Across 26 Systems},
   journal = {The Journal of Physical Chemistry B},
   year    = {2026}
 }
@@ -299,7 +299,8 @@ The archived software release has a DOI via Zenodo (added on first release).
 
 ## License & patent
 
-Released under the [MIT License](LICENSE). The MIT license grants copyright
+Released under the [MIT License](LICENSE); see [NOTICE](NOTICE) for patent terms.
+The MIT license grants copyright
 permissions only and does **not** grant any patent license. The underlying
 methods are covered by U.S. Provisional Patent Application No. 64/003,092
 ("Automated System and Method for Predicting Proton-Coupled Electron Transfer

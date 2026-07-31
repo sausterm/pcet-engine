@@ -22,6 +22,7 @@ INCLUDE=(
   "pyproject.toml"
   "README.md"
   "LICENSE"
+  "NOTICE"
   "CITATION.cff"
   ".zenodo.json"
   ".gitignore"

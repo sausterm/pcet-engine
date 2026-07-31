@@ -1,0 +1,14 @@
+NOTICE — patent rights
+======================
+
+This software is licensed under the MIT License (see LICENSE).
+
+The MIT license grants copyright permissions only. It does NOT grant any
+license, express or implied, to patents or patent applications held by the
+copyright holder, including U.S. Provisional Patent Application No. 64/003,092
+("Automated System and Method for Predicting Proton-Coupled Electron Transfer
+Rates and Kinetic Isotope Effects from Molecular Hessian Data").
+
+The software is provided for academic reproducibility and research use.
+Commercial use of the patented methods may require a separate patent license;
+contact sloan@omnisciences.io.
