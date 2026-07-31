@@ -35,7 +35,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import matplotlib.gridspec as gridspec
-from adiabaticity import SYSTEMS, CLASS_COLORS, CAT_MARKERS, kappa_p
+from pcet_engine.benchmarks.adiabaticity import (
+    SYSTEMS, CLASS_COLORS, CAT_MARKERS, kappa_p,
+)
 
 # ── Physical constants ─────────────────────────────────────────────────────
 KB_EV     = 8.617e-5     # eV/K
@@ -259,7 +261,7 @@ def main():
     print(f"\nMean |log10(KIE_pred/KIE_exp)|:")
     print(f"  Nonadiabatic:  {log_err_na.mean():.3f}")
     print(f"  Unified:       {log_err_uni.mean():.3f}")
-    print(f"  Systems improved by unified:  {(log_err_uni < log_err_na).sum()}/28")
+    print(f"  Systems improved by unified:  {(log_err_uni < log_err_na).sum()}/{len(SYSTEMS)}")
 
     # ── Figures ────────────────────────────────────────────────────────────
     fig = plt.figure(figsize=(15, 5))
@@ -333,7 +335,8 @@ def main():
         col = CLASS_COLORS[cls]
         ax2.scatter(kap, cf, c=col, marker=CAT_MARKERS[cat], s=70, zorder=3,
                     edgecolors="k", linewidths=0.4)
-        if cf < 0.80 or name in ("DHFR", "LADH", "bc1", "PhOH-self"):
+        # "bc1" retracted 2026-07 (unverifiable experimental KIE) — do not re-add.
+        if cf < 0.80 or name in ("DHFR", "LADH", "PhOH-self"):
             ax2.annotate(name, (kap, cf), fontsize=6, ha="left",
                          xytext=(3, 2), textcoords="offset points")
 
@@ -376,11 +379,11 @@ def main():
     fig.legend(handles=class_patches, fontsize=7, loc="lower center",
                ncol=5, bbox_to_anchor=(0.5, -0.08))
 
-    plt.suptitle("Unified adiabatic-nonadiabatic PCET KIE: 28-system benchmark",
+    plt.suptitle(f"Unified adiabatic-nonadiabatic PCET KIE: {len(SYSTEMS)}-system benchmark",
                  fontsize=11, y=1.01)
     plt.tight_layout()
 
-    out = "pcet_engine/benchmarks/figures/unified_rate.pdf"
+    out = "packages/pcet_engine/benchmarks/figures/unified_rate.pdf"
     plt.savefig(out, dpi=150, bbox_inches="tight")
     plt.savefig(out.replace(".pdf", ".png"), dpi=150, bbox_inches="tight")
     print(f"\nFigures saved: {out}")

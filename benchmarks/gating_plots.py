@@ -358,7 +358,7 @@ def plot_residuals(output_path: str = "gating_residuals.png"):
     print(f"Saved: {output_path}")
 
 
-def generate_all_plots(output_dir: str = "pcet_engine/benchmarks/figures"):
+def generate_all_plots(output_dir: str = "packages/pcet_engine/benchmarks/figures"):
     """Generate all gating correlation figures."""
     import os
     os.makedirs(output_dir, exist_ok=True)

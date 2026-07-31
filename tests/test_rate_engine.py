@@ -89,7 +89,8 @@ class TestBenchmarks:
         """All benchmark systems should run without error."""
         from pcet_engine.benchmarks.systems import run_benchmarks
         results = run_benchmarks(method="vibronic_multi", verbose=False)
-        assert len(results) == 28
+        # 26, not 28: "bc1" and "MR" retracted 2026-07 (unverifiable data).
+        assert len(results) == 26
         for name, res in results.items():
             assert res["result"].k_H > 0
             assert res["result"].KIE > 0

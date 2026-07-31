@@ -122,7 +122,7 @@ gating data.
 ### 4b. Numerical proton potentials
 
 pyPCET reference data (DFT-computed proton potentials) now saved at
-`pcet_engine/benchmarks/pypcet_reference/`. Our harmonic approximation
+`packages/pcet_engine/benchmarks/pypcet_reference/`. Our harmonic approximation
 diverges at large δ₀ (>0.7 Å) where anharmonicity is significant. The
 `compute_rate_from_potential()` method supports numerical potentials
 for direct comparison.
@@ -195,7 +195,7 @@ comparison uses matching poly6/poly8 fits; the RNR comparison used splines).
 as the grid gives garbage vibrational states (ω_H = 15,504 cm⁻¹ instead of
 ~1,800 cm⁻¹) and 100× rate errors.
 
-Data files saved at: `pcet_engine/benchmarks/pypcet_reference/`
+Data files saved at: `packages/pcet_engine/benchmarks/pypcet_reference/`
 
 ---
 

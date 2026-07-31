@@ -8,6 +8,7 @@ from pcet_engine.core.normal_modes import (
     normal_mode_analysis,
     identify_proton_mode,
     identify_da_stretching_mode,
+    da_coordinate_statistics,
     compute_donor_acceptor_distance,
 )
 from pcet_engine.core.constants import AMU_TO_AU, HARTREE_TO_CM
@@ -116,9 +117,11 @@ class TestIdentifyDAStretchingMode:
         # D-A stretch should be low frequency (below the C-H stretch at ~2900)
         assert result.omega_gating > 30.0, "Gating frequency too low"
         assert result.omega_gating < 1000.0, "Gating frequency too high — picked a stretch mode"
-        # M_DA should be in a physically reasonable range
-        assert result.M_DA > 1.0, "Effective mass too low"
-        assert result.M_DA < 100.0, "Effective mass too high"
+        # A single mode's kinetic-energy-matched mass is bounded BELOW by the
+        # two-body reduced mass and is unbounded above (see the sum rule test).
+        # For a bare triatomic it should sit just above mu(C,O) = 6.86.
+        assert result.M_DA > 6.8, "Below the two-body reduced mass — impossible"
+        assert result.M_DA < 20.0, "Triatomic model should be near the 2-body limit"
         # D-A distance should match model
         assert abs(result.da_distance - model.d_DA) < 0.5
         # Projection should be nonzero (small in triatomic models due to mass-weighting)
@@ -140,7 +143,7 @@ class TestIdentifyDAStretchingMode:
             assert 30.0 < result.omega_gating < 1000.0, (
                 f"{name}: omega_gating={result.omega_gating:.1f} cm⁻¹ out of range"
             )
-            assert 1.0 < result.M_DA < 100.0, (
+            assert 5.0 < result.M_DA < 20.0, (
                 f"{name}: M_DA={result.M_DA:.1f} amu out of range"
             )
 
@@ -192,3 +195,105 @@ class TestDonorAcceptorDistance:
         ])
         d = compute_donor_acceptor_distance(geom, 0, 1)
         assert abs(d - math.sqrt(3.0)) < 1e-10
+
+
+class TestDACoordinateStatistics:
+    """The D-A coordinate obeys a sum rule that pins its effective mass."""
+
+    def test_sum_rule_gives_two_body_reduced_mass(self):
+        """1/sum_k c_k^2 == mu(D,A) exactly, for every model system.
+
+        This is the Wilson G-matrix identity sum_k c_k^2 = 1/m_D + 1/m_A.
+        It means no *multi-mode* effective mass for the D-A coordinate can
+        exceed the two-body reduced mass, however large the molecule — so a
+        collective M_DA of 100 amu is a fit parameter, not a mechanical mass.
+        """
+        from pcet_engine.data.model_hessians import (
+            ATOM_MASSES, MODEL_SYSTEMS, build_hessian,
+        )
+
+        for name, model in MODEL_SYSTEMS.items():
+            hess, geom, elements, masses = build_hessian(model, "reactant")
+            stats = da_coordinate_statistics(hess, masses, 0, 2, geom)
+
+            m_D = ATOM_MASSES[model.donor_element]
+            m_A = ATOM_MASSES[model.acceptor_element]
+            mu = m_D * m_A / (m_D + m_A)
+
+            assert abs(stats.M_rigid - mu) / mu < 1e-10, (
+                f"{name}: sum rule broken — M_rigid={stats.M_rigid:.6f}, mu={mu:.6f}"
+            )
+
+    def test_single_mode_mass_never_below_two_body(self):
+        """M_DA = 1/c_k^2 for one mode is bounded below by mu(D,A)."""
+        from pcet_engine.data.model_hessians import (
+            ATOM_MASSES, MODEL_SYSTEMS, build_hessian,
+        )
+
+        for name, model in MODEL_SYSTEMS.items():
+            hess, geom, elements, masses = build_hessian(model, "reactant")
+            gate = identify_da_stretching_mode(hess, masses, 0, 2, geom)
+
+            m_D = ATOM_MASSES[model.donor_element]
+            m_A = ATOM_MASSES[model.acceptor_element]
+            mu = m_D * m_A / (m_D + m_A)
+
+            assert gate.M_DA >= mu * (1.0 - 1e-9), (
+                f"{name}: single-mode M_DA={gate.M_DA:.4f} < mu={mu:.4f}"
+            )
+
+    def test_participation_mass_is_bounded_by_heaviest_atom(self):
+        """The old formula is a weighted mean of masses — document the bound.
+
+        Kept as a diagnostic field. This test records why it cannot serve as
+        the gating mass: it can never reach the ~100 amu the rate model needs.
+        """
+        from pcet_engine.data.model_hessians import MODEL_SYSTEMS, build_hessian
+
+        for name, model in MODEL_SYSTEMS.items():
+            hess, geom, elements, masses = build_hessian(model, "reactant")
+            gate = identify_da_stretching_mode(hess, masses, 0, 2, geom)
+
+            assert gate.M_DA_participation <= max(masses) + 1e-9, (
+                f"{name}: participation mass exceeds heaviest atom"
+            )
+
+    def test_sigma_is_positive_and_quantum_exceeds_classical(self):
+        """Zero-point motion makes the quantum width the larger one."""
+        from pcet_engine.data.model_hessians import MODEL_SYSTEMS, build_hessian
+
+        hess, geom, elements, masses = build_hessian(MODEL_SYSTEMS["SLO-1"], "reactant")
+        stats = da_coordinate_statistics(hess, masses, 0, 2, geom)
+
+        assert stats.sigma > 0.0
+        assert stats.sigma >= stats.sigma_classical
+
+    def test_mode_contributions_sum_to_one(self):
+        from pcet_engine.data.model_hessians import MODEL_SYSTEMS, build_hessian
+
+        hess, geom, elements, masses = build_hessian(MODEL_SYSTEMS["AADH"], "reactant")
+        stats = da_coordinate_statistics(hess, masses, 0, 2, geom)
+
+        total = sum(frac for _, _, frac in stats.mode_contributions)
+        assert abs(total - 1.0) < 1e-10
+        # sorted descending
+        fracs = [f for _, _, f in stats.mode_contributions]
+        assert fracs == sorted(fracs, reverse=True)
+
+    def test_implied_mass_inverts_sigma(self):
+        """implied_M_DA(Omega) should round-trip the classical relation."""
+        from pcet_engine.data.model_hessians import MODEL_SYSTEMS, build_hessian
+        from pcet_engine.core.constants import (
+            AMU_TO_AU, BOHR_TO_ANGSTROM, CM_TO_HARTREE, KB_HARTREE,
+        )
+
+        hess, geom, elements, masses = build_hessian(MODEL_SYSTEMS["SLO-1"], "reactant")
+        stats = da_coordinate_statistics(hess, masses, 0, 2, geom)
+
+        omega_cm = 150.0
+        M = stats.implied_M_DA(omega_cm)
+
+        omega_au = omega_cm * CM_TO_HARTREE
+        kT = KB_HARTREE * stats.temperature
+        sigma_back = math.sqrt(kT / (M * AMU_TO_AU * omega_au ** 2)) * BOHR_TO_ANGSTROM
+        assert abs(sigma_back - stats.sigma) / stats.sigma < 1e-10

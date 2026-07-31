@@ -14,8 +14,10 @@ from dataclasses import dataclass, field
 
 from pcet_engine.core.constants import (
     HARTREE_TO_CM,
+    CM_TO_HARTREE,
     AMU_TO_AU,
     BOHR_TO_ANGSTROM,
+    KB_HARTREE,
     PROTON_MASS_AMU,
     DEUTERIUM_MASS_AMU,
 )
@@ -194,7 +196,16 @@ class GatingResult:
 
     Attributes:
         omega_gating: D-A stretching frequency in cm⁻¹.
-        M_DA: Effective mass of the D-A oscillator in amu.
+        M_DA: Effective mass of the D-A oscillator in amu, defined by matching
+            the mode's kinetic energy to (1/2) M_DA Ṙ² where R is the D-A
+            distance. This is the mass that enters σ² = kT/(M_DA Ω²) in the
+            vibronic gating integral. It is NOT bounded by the heaviest atom:
+            a stiff collective mode that barely modulates R has a large M_DA.
+        M_DA_participation: Participation-weighted mean atomic mass along the
+            D-A axis, Σ mᵢ(vᵢ·e_DA)² / Σ(vᵢ·e_DA)². Reported as a structural
+            diagnostic only — it is a weighted average of atomic masses and is
+            therefore bounded above by max(masses), so it cannot represent a
+            collective effective mass. Do not feed it to the rate engine.
         da_distance: Equilibrium D-A distance in angstrom.
         projection: Overlap of identified mode with D-A vector (0-1).
         mode_index: Which normal mode was identified.
@@ -205,6 +216,7 @@ class GatingResult:
     da_distance: float
     projection: float
     mode_index: int
+    M_DA_participation: float = 0.0
 
 
 def identify_da_stretching_mode(
@@ -223,9 +235,17 @@ def identify_da_stretching_mode(
     Algorithm:
         1. Normal mode analysis (mass-weighted Hessian → eigenvalues/eigenvectors)
         2. Compute D-A unit vector e_DA
-        3. For each mode, compute projection of relative D-A displacement onto e_DA
-        4. Mode with largest projection = D-A stretch
-        5. M_DA from participation-weighted mass along e_DA
+        3. For each mode, compute c_k = (v_A - v_D)·e_DA, the D-A distance
+           modulation per unit normal coordinate
+        4. Select the mode contributing most to the thermal variance of R,
+           i.e. max c_k²⟨Q_k²⟩ ∝ c_k²/ω_k² — not max |c_k|.  Maximising |c_k|
+           alone selects the mode with the *smallest* effective mass, which is
+           the opposite of the dominant gating mode.
+        5. M_DA = 1/c_k², the kinetic-energy-matched effective mass
+
+    Note that a single mode rarely carries all of the D-A fluctuation. For the
+    quantity the rate theory actually needs, use da_coordinate_statistics(),
+    which sums over every mode and requires no single-mode assumption.
 
     Args:
         hessian: Cartesian Hessian in hartree/bohr², shape (3N, 3N).
@@ -250,8 +270,9 @@ def identify_da_stretching_mode(
     e_DA = r_DA / da_distance
 
     n_atoms = len(masses)
-    best_proj = -1.0
+    best_weight = -1.0
     best_idx = -1
+    best_c = 0.0
 
     for k in range(nma.eigenvectors.shape[1]):
         if nma.frequencies_cm[k] <= 10.0:
@@ -259,48 +280,208 @@ def identify_da_stretching_mode(
 
         mode = nma.eigenvectors[:, k]
 
-        # Extract 3D displacement of donor and acceptor
-        disp_D = mode[3 * donor_idx: 3 * donor_idx + 3]
-        disp_A = mode[3 * acceptor_idx: 3 * acceptor_idx + 3]
+        # D-A distance modulation per unit normal coordinate:
+        # c_k = (v_A - v_D)·e_DA, with v the mass-weighted-normalised
+        # Cartesian displacements (units m_e^{-1/2}).
+        delta_DA = mode[3 * acceptor_idx: 3 * acceptor_idx + 3] - mode[3 * donor_idx: 3 * donor_idx + 3]
+        c_k = float(np.dot(delta_DA, e_DA))
 
-        # Relative D-A motion
-        delta_DA = disp_A - disp_D
+        # Contribution to the classical variance of R: c_k²⟨Q_k²⟩ ∝ c_k²/ω_k².
+        omega_au = nma.frequencies_au[k]
+        if omega_au <= 0.0:
+            continue
+        weight = c_k ** 2 / omega_au ** 2
 
-        # Projection onto D-A axis
-        proj = abs(float(np.dot(delta_DA, e_DA)))
-
-        if proj > best_proj:
-            best_proj = proj
+        if weight > best_weight:
+            best_weight = weight
             best_idx = k
+            best_c = c_k
 
     if best_idx < 0:
         raise ValueError("Could not identify any D-A stretching mode")
 
     omega_gating = nma.frequencies_cm[best_idx]
 
-    # Compute effective mass M_DA from participation-weighted mass
-    # M_DA = Σ m_i |v_i · e_DA|² / Σ |v_i · e_DA|²
+    # Kinetic-energy-matched effective mass along R.
+    # With mass-weighted-orthonormal modes the kinetic energy is (1/2)Q̇², and
+    # Ṙ = c_k Q̇, so requiring KE = (1/2) M_DA Ṙ² gives M_DA = 1/c_k².
+    # Reduces to the two-body reduced mass for an isolated D-A pair, and grows
+    # without bound as the mode becomes collective (c_k → 0).
+    if abs(best_c) < 1e-15:
+        M_DA = float("inf")
+    else:
+        M_DA = (1.0 / best_c ** 2) / AMU_TO_AU  # m_e → amu
+
+    # Participation-weighted mean atomic mass — diagnostic only (see docstring).
     mode = nma.eigenvectors[:, best_idx]
     numerator = 0.0
     denominator = 0.0
     for i in range(n_atoms):
-        v_i = mode[3 * i: 3 * i + 3]
-        proj_i = float(np.dot(v_i, e_DA))
-        proj_sq = proj_i ** 2
+        proj_sq = float(np.dot(mode[3 * i: 3 * i + 3], e_DA)) ** 2
         numerator += masses[i] * proj_sq
         denominator += proj_sq
 
     if denominator < 1e-30:
-        M_DA = masses[donor_idx] * masses[acceptor_idx] / (masses[donor_idx] + masses[acceptor_idx])
+        M_part = masses[donor_idx] * masses[acceptor_idx] / (masses[donor_idx] + masses[acceptor_idx])
     else:
-        M_DA = numerator / denominator
+        M_part = numerator / denominator
 
     return GatingResult(
         omega_gating=omega_gating,
         M_DA=M_DA,
         da_distance=da_distance,
-        projection=best_proj,
+        projection=abs(best_c),
         mode_index=best_idx,
+        M_DA_participation=M_part,
+    )
+
+
+@dataclass
+class DACoordinateStatistics:
+    """Thermal statistics of the donor-acceptor distance, summed over all modes.
+
+    This is the parameter-free route to the only gating quantity the vibronic
+    rate actually depends on: sigma, the width of the D-A distance distribution.
+    The (Omega, M_DA) pair used in the Hammes-Schiffer/Soudackov parameterisation
+    is a two-parameter description of this one number, so it is redundant --
+    infinitely many (Omega, M_DA) pairs give the same sigma and hence the same
+    rate and KIE.
+
+    Attributes:
+        sigma: RMS fluctuation of the D-A distance in angstrom (quantum,
+            zero-point included).
+        sigma_classical: Same, in the classical (high-temperature) limit.
+        G_RR: Wilson G-matrix element for the D-A coordinate, in 1/amu.
+        M_rigid: 1/G_RR in amu. For a D-A pair whose modes are unconstrained
+            this equals the two-body reduced mass exactly (sum rule).
+        omega_eff_cm: Characteristic frequency of R, defined by
+            Omega_eff^2 = <R_dot^2>/<R^2>, in cm^-1.
+        mode_contributions: (mode_index, frequency_cm, fraction_of_sigma_sq)
+            for every contributing mode, sorted by descending contribution.
+        temperature: Temperature used, in K.
+    """
+
+    sigma: float
+    sigma_classical: float
+    G_RR: float
+    M_rigid: float
+    omega_eff_cm: float
+    mode_contributions: list[tuple[int, float, float]]
+    temperature: float
+
+    def implied_M_DA(self, omega_cm: float) -> float:
+        """Effective mass implied by this sigma at an assumed gating frequency.
+
+        Inverts the classical sigma^2 = kT/(M Omega^2). Use this to test whether
+        a literature (Omega, M_DA) pair is consistent with a computed sigma:
+        if the implied mass differs wildly from the reported one, the reported
+        pair is a fit, not a measurement.
+
+        Args:
+            omega_cm: Assumed gating frequency in cm^-1.
+
+        Returns:
+            Implied M_DA in amu.
+        """
+        if omega_cm <= 0 or self.sigma <= 0:
+            return float("inf")
+        omega_au = omega_cm * CM_TO_HARTREE
+        sigma_bohr = self.sigma / BOHR_TO_ANGSTROM
+        kT = KB_HARTREE * self.temperature
+        return (kT / (sigma_bohr ** 2 * omega_au ** 2)) / AMU_TO_AU
+
+
+def da_coordinate_statistics(
+    hessian: np.ndarray,
+    masses: np.ndarray,
+    donor_idx: int,
+    acceptor_idx: int,
+    geometry: np.ndarray,
+    temperature: float = 298.15,
+) -> DACoordinateStatistics:
+    """Compute the thermal width of the D-A distance from every normal mode.
+
+    The D-A distance modulation of mode k is c_k = (v_A - v_D)*e_DA, and the
+    variance of R is the sum over modes of c_k^2 <Q_k^2>, with
+    <Q_k^2> = (hbar/2 omega_k) coth(hbar omega_k / 2kT).  No single-mode
+    assumption and no effective mass is required.
+
+    Sum rule: sum_k c_k^2 equals the Wilson G-matrix element
+    G_RR = 1/m_D + 1/m_A, so 1/sum_k c_k^2 is exactly the two-body reduced
+    mass. A single mode therefore always yields M_DA = 1/c_k^2 >= mu_2body,
+    with large values indicating the mode carries only a small share of the
+    D-A modulation.
+
+    Args:
+        hessian: Cartesian Hessian in hartree/bohr^2, shape (3N, 3N).
+        masses: Atomic masses in amu, shape (N,).
+        donor_idx: 0-based index of donor atom.
+        acceptor_idx: 0-based index of acceptor atom.
+        geometry: Atomic coordinates in angstrom, shape (N, 3).
+        temperature: Temperature in K.
+
+    Returns:
+        DACoordinateStatistics.
+    """
+    nma = normal_mode_analysis(hessian, masses, project_trans_rot=True)
+
+    r_DA = geometry[acceptor_idx] - geometry[donor_idx]
+    da_distance = float(np.linalg.norm(r_DA))
+    if da_distance < 1e-10:
+        raise ValueError("Donor and acceptor are at the same position")
+    e_DA = r_DA / da_distance
+
+    kT = KB_HARTREE * temperature
+
+    var_quantum = 0.0      # <R^2> in bohr^2
+    var_classical = 0.0
+    mean_sq_velocity = 0.0  # <R_dot^2> in atomic units
+    sum_c_sq = 0.0
+    raw: list[tuple[int, float, float]] = []
+
+    for k in range(nma.eigenvectors.shape[1]):
+        omega_au = nma.frequencies_au[k]
+        mode = nma.eigenvectors[:, k]
+        delta_DA = mode[3 * acceptor_idx: 3 * acceptor_idx + 3] - mode[3 * donor_idx: 3 * donor_idx + 3]
+        c_k = float(np.dot(delta_DA, e_DA))
+        sum_c_sq += c_k ** 2
+
+        if omega_au <= 0.0 or nma.frequencies_cm[k] <= 10.0:
+            continue  # trans/rot and imaginary modes carry no thermal R-width
+
+        coth = 1.0 / np.tanh(omega_au / (2.0 * kT))
+        q_sq = coth / (2.0 * omega_au)
+        contrib = c_k ** 2 * q_sq
+
+        var_quantum += contrib
+        var_classical += c_k ** 2 * kT / omega_au ** 2
+        mean_sq_velocity += c_k ** 2 * (omega_au / 2.0) * coth
+        raw.append((k, float(nma.frequencies_cm[k]), contrib))
+
+    if var_quantum <= 0.0:
+        raise ValueError("No mode modulates the donor-acceptor distance")
+
+    contributions = sorted(
+        ((k, f, c / var_quantum) for k, f, c in raw),
+        key=lambda t: -t[2],
+    )
+
+    sigma = float(np.sqrt(var_quantum)) * BOHR_TO_ANGSTROM
+    sigma_classical = float(np.sqrt(var_classical)) * BOHR_TO_ANGSTROM
+    omega_eff_au = float(np.sqrt(mean_sq_velocity / var_quantum))
+
+    # G_RR is returned per amu: sum_c_sq is in 1/m_e
+    G_RR = sum_c_sq * AMU_TO_AU
+    M_rigid = 1.0 / G_RR if G_RR > 0 else float("inf")
+
+    return DACoordinateStatistics(
+        sigma=sigma,
+        sigma_classical=sigma_classical,
+        G_RR=G_RR,
+        M_rigid=M_rigid,
+        omega_eff_cm=omega_eff_au * HARTREE_TO_CM,
+        mode_contributions=contributions,
+        temperature=temperature,
     )
 
 

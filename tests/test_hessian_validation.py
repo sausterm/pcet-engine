@@ -131,7 +131,9 @@ class TestOrcaHessRoundtrip:
         """generate_all_model_hessians should create files for all systems."""
         output_dir = str(tmp_path / "hess_files")
         results = generate_all_model_hessians(output_dir)
-        assert len(results) == 15
+        # 14, not 15: the "bc1" model system was retracted 2026-07 along with
+        # its benchmark entry (unverifiable experimental data).
+        assert len(results) == 14
         for name, info in results.items():
             assert os.path.exists(info["reactant_file"])
             assert os.path.exists(info["product_file"])

@@ -18,7 +18,7 @@ This provides a hard, parameter-free commitment criterion that doesn't
 require isotope partition experiments.
 
 Outputs:
-    1. Table: KIE_floor, KIE_exp, and minimum Cf_min for all 28 systems
+    1. Table: KIE_floor, KIE_exp, and minimum Cf_min for all 26 systems
     2. Figure: KIE_floor vs KIE_exp (log-log), systems below the diagonal
        are provably commitment-limited
     3. Figure: Cf_min vs kappa_p, showing the binding constraint emerges
@@ -147,11 +147,13 @@ SYSTEMS = [
     ("DHFR",        3.00, 3000, 0.247,   3.0, 3, "Hydride"),
     ("TSase",       0.80, 2950, 0.318,   6.0, 3, "Hydride"),
     ("MAO",         0.50, 2950, 0.345,   8.0, 3, "Hydride"),
-    ("bc1",         1.50, 3300, 0.250,   3.5, 3, "Proton/O-H"),
     ("PhOH-self",   1.50, 3000, 0.279,   4.1, 3, "Proton/O-H"),
     ("RNR-3FY",     0.50, 3200, 0.303,   6.0, 3, "Proton/O-H"),
     ("RNR-2FY",     0.40, 3200, 0.287,   5.0, 3, "Proton/O-H"),
-    ("MR",          0.80, 2900, 0.440,  25.0, 3, "Flavin"),
+    # RETRACTED 2026-07: "bc1" (cytochrome bc1 Qo site) and "MR" (morphinone
+    # reductase) removed — their experimental KIE values could not be traced to
+    # a verifiable primary measurement. Benchmark is 26 systems, not 28.
+    # Do not reinstate without a verified primary source. See systems.py.
     ("PETNR",       0.80, 2900, 0.315,   5.4, 3, "Flavin"),
     ("GOx",         0.80, 2900, 0.354,   8.3, 3, "Flavin"),
 ]
@@ -186,9 +188,9 @@ def main():
 
     print(f"\n{'─'*70}")
     print(f"Systems where KIE_exp < KIE_floor (necessarily commitment-limited): "
-          f"{n_constrained}/28")
+          f"{n_constrained}/{len(SYSTEMS)}")
     print(f"Systems where KIE_exp > KIE_floor (floor not binding): "
-          f"{28-n_constrained}/28")
+          f"{len(SYSTEMS)-n_constrained}/{len(SYSTEMS)}")
 
     print(f"\n{'─'*70}")
     print("FLOOR-BINDING SYSTEMS — minimum commitment factors:")
@@ -289,7 +291,7 @@ def main():
                title="Mechanism", title_fontsize=8)
 
     plt.tight_layout()
-    out = "pcet_engine/benchmarks/figures/kie_floor.pdf"
+    out = "packages/pcet_engine/benchmarks/figures/kie_floor.pdf"
     plt.savefig(out, dpi=150, bbox_inches="tight")
     plt.savefig(out.replace(".pdf", ".png"), dpi=150, bbox_inches="tight")
     print(f"\nFigures saved: {out}")
@@ -306,7 +308,7 @@ def main():
     print()
 
     constrained = [r for r in records if r['constrained']]
-    print(f"Floor-binding systems ({len(constrained)}/28):")
+    print(f"Floor-binding systems ({len(constrained)}/{len(SYSTEMS)}):")
     for r in sorted(constrained, key=lambda x: -x['Cf_min']):
         print(f"  {r['name']:<14}  κ={r['kap']:.3f}  floor={r['KIE_fl']:.1f}"
               f"  exp={r['KIE_exp']:.1f}  Cf_min={r['Cf_min']:.2f}")

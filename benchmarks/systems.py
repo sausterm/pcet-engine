@@ -14,7 +14,9 @@ References:
     [1] Knapp, M. J.; Rickert, K.; Klinman, J. P. JACS 124, 3865 (2002). [SLO-1 WT]
     [2] Masgrau, L. et al. Science 312, 237 (2006). [AADH]
     [3] Basran, J.; Sutcliffe, M. J.; Scrutton, N. S. Biochemistry 38, 3218 (1999). [MADH]
-    [4] Francisco, W. A. et al. Biochemistry 41, 6573 (2002). [PHM]
+    [4] Francisco, W. A.; Knapp, M. J.; Blackburn, N. J.; Klinman, J. P.
+        J. Am. Chem. Soc. 124, 8194 (2002). [PHM] -- locator corrected 2026-07-30
+        (was cited as "Biochemistry 41, 6573", which is not this paper).
     [5] Stubbe, J.; Nocera, D. G. et al. Chem. Rev. 103, 2167 (2003). [RNR]
     [6] Hammes-Schiffer, S. & Soudackov, A. V. J. Phys. Chem. B 112, 14108 (2008).
     [7] Hatcher, E.; Soudackov, A. V.; Hammes-Schiffer, S. JACS 126, 5763 (2004). [SLO-1 theory]
@@ -22,7 +24,7 @@ References:
     [9] Meyer, M. P.; Tomchick, D. R.; Klinman, J. P. PNAS 105, 1146 (2008). [SLO-1 DM]
     [10] Whittaker, M. M.; Whittaker, J. W. Biochemistry 40, 7140 (2001). [Galactose oxidase]
     [11] Bahnson, B. J.; Park, D. H.; Klinman, J. P. Biochemistry 32, 5503 (1993). [LADH]
-    [12] Cape, J. L. et al. JACS 131, 2153 (2009). [Cytochrome bc1]
+    [12] -- withdrawn 2026-07 with the bc1 system (see retraction note below).
     [13] Brazeau, B. J. et al. JACS 123, 11831 (2001). [Copper amine oxidase]
     [14] Fierke, C. A.; Johnson, K. A.; Benkovic, S. J. Biochemistry 26, 4085 (1987). [DHFR]
     [15] Spencer, H. T. et al. Biochemistry 36, 4212 (1997). [Thymidylate synthase]
@@ -168,7 +170,7 @@ BENCHMARK_SYSTEMS = {
         r_DH=1.09,              # Å — C-H
         r_AH=0.96,              # Å — O-H
         delta_0=0.347,          # Å — calibrated for KIE=10
-        reference="Francisco et al. Biochemistry 41, 6573 (2002)",
+        reference="Francisco, Knapp, Blackburn, Klinman, J. Am. Chem. Soc. 124, 8194 (2002)",
         notes="Copper enzyme, shorter D-A distance, smaller KIE suggests less tunneling.",
     ),
 
@@ -299,25 +301,14 @@ BENCHMARK_SYSTEMS = {
               "ratio indicates tunneling. Hydride transfer to NAD+.",
     ),
 
-    "bc1": BenchmarkSystem(
-        name="bc1",
-        description="Cytochrome bc1 Qo site, quinol oxidation PCET",
-        k_H_exp=1.0e3,           # s⁻¹ at 298 K
-        k_D_exp=2.9e2,           # s⁻¹
-        KIE_exp=3.5,             # Cape et al. 2009
-        E_a_exp=12.0,            # kcal/mol
-        V_el=1.5,
-        delta_G=-6.0,
-        lambda_reorg=30.0,
-        omega_H=3300.0,          # O-H of ubiquinol
-        d_DA=2.70,               # Å — O-H···N(His) distance
-        r_DH=0.96,              # O-H
-        r_AH=1.01,              # N-H
-        delta_0=0.250,           # Å — calibrated for KIE=3.5
-        reference="Cape et al. JACS 131, 2153 (2009)",
-        notes="Quinol oxidation at Qo site of respiratory chain. Concerted PCET "
-              "to His ligand of Rieske [2Fe-2S] cluster.",
-    ),
+    # ------------------------------------------------------------------
+    # RETRACTED 2026-07: "bc1" (cytochrome bc1 Qo site) and "MR" (morphinone
+    # reductase) were removed from the benchmark. Their experimental KIE
+    # values could not be traced to a verifiable primary measurement and the
+    # cited sources could not be confirmed. The benchmark is 26 systems, not
+    # 28. Do not reinstate either entry without a verified primary source.
+    # Disclosed to J. Phys. Chem. B (jp-2026-02891b) on 2026-07-23.
+    # ------------------------------------------------------------------
 
     "CAO": BenchmarkSystem(
         name="CAO",
@@ -571,27 +562,6 @@ BENCHMARK_SYSTEMS = {
     # Flavoenzymes — OYE family hydride transfer (Scrutton group)
     # =====================================================================
 
-    "MR": BenchmarkSystem(
-        name="MR",
-        description="Morphinone reductase (OYE family flavoenzyme)",
-        k_H_exp=200.0,
-        k_D_exp=8.0,
-        KIE_exp=25.0,
-        E_a_exp=5.5,
-        V_el=0.8,
-        delta_G=-8.0,
-        lambda_reorg=20.0,
-        omega_H=2900.0,
-        d_DA=2.70,
-        r_DH=1.09,
-        r_AH=1.01,
-        delta_0=0.440,
-        reference="Hay et al. JACS 131, 9040 (2009); "
-                  "Scrutton et al. Nat Chem 4, 161 (2012)",
-        notes="NADPH->FMN hydride transfer. Large KIE and temperature-dependent "
-              "(E_a_H=5.5, E_a_D=8.5 kcal/mol, dEa=3.0). "
-              "d_DA = C4(NADPH)...N5(FMN) from 1LKM crystal structure.",
-    ),
     "PETNR": BenchmarkSystem(
         name="PETNR",
         description="Pentaerythritol tetranitrate reductase (OYE family)",

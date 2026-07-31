@@ -1,0 +1,4 @@
+Source: github.com/shsgroup/pyPCET (Hammes-Schiffer group), cloned 2026-07-21
+USE: local reference only. Check upstream license/citation before redistributing or committing.
+Enzyme system with independent proton potentials + umbrella-sampled p(R) gating: example2_Y356-Y731 (RNR).
+Model compounds: example3_BIP_KIE (electrochemical).

@@ -1,15 +1,15 @@
-"""Swain-Schaad Exponent Analysis for the 28-System PCET Benchmark.
+"""Swain-Schaad Exponent Analysis for the 26-System PCET Benchmark.
 
 Computes the Swain-Schaad exponent
 
     ρ = ln(k_H/k_T) / ln(k_H/k_D)
 
-for all 28 benchmark systems using the calibrated δ₀ values.  The
+for all 26 benchmark systems using the calibrated δ₀ values.  The
 semiclassical limit is ρ = 3.34 (exact for a symmetric harmonic barrier);
 tunneling inflates ρ above this value.
 
 Usage:
-    cd pcet_engine/
+    cd packages/pcet_engine/
     python -m pcet_engine.benchmarks.swain_schaad
 
 References:

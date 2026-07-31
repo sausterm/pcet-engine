@@ -1,9 +1,9 @@
 """Predictive validation of the vibronic PCET model.
 
-Four analyses that address the circularity of the 28-system benchmark:
+Four analyses that address the circularity of the 26-system benchmark:
 
 1. LOO REGRESSION PREDICTIVE TEST
-   Leave-one-out linear regression of delta_0 vs d_DA across all 28
+   Leave-one-out linear regression of delta_0 vs d_DA across all 26
    systems.  No per-system KIE fitting.
 
 2. SIMPLER TUNNELING MODEL COMPARISON
@@ -231,12 +231,12 @@ def print_paper_table(output: dict):
     # Select representative systems for paper table
     paper_systems = [
         "SLO-1", "SLO-1-DM", "AADH", "MADH",
-        "DHFR", "TSase", "LADH", "bc1",
-        "MR", "PETNR", "GOx",
+        "DHFR", "TSase", "LADH",
+        "PETNR", "GOx",
     ]
 
     print("\n" + "=" * 90)
-    print("TABLE FOR PAPER: Representative model comparison (11 systems)")
+    print("TABLE FOR PAPER: Representative model comparison (9 systems)")
     print(f"Linear fit: delta_0 = {a:.4f} + {b:.4f} * d_DA  (r = {r:.3f})")
     print("=" * 90)
     print(f"{'System':<14} {'KIE_exp':>8} {'KIE_Marcus':>11} {'KIE_ZPE':>9} {'KIE_LOO':>9}")
@@ -377,11 +377,11 @@ def run_cross_family_regression(temperature: float = 298.15, verbose: bool = Tru
             chem = "HAT"
         elif name in {"DHFR", "TSase", "LADH"}:
             chem = "hydride"
-        elif name in {"bc1", "PhOH-self", "RNR-3FY", "RNR-2FY"}:
+        elif name in {"PhOH-self", "RNR-3FY", "RNR-2FY"}:
             chem = "proton/O-H"
         elif name in {"RNR"}:
             chem = "S-H"
-        elif name in {"MR", "PETNR", "MAO"}:
+        elif name in {"PETNR", "MAO"}:
             chem = "flavin-HT"
         elif name in {"PHM"}:
             chem = "HAT/Cu"

@@ -81,11 +81,13 @@ SYSTEMS = [
     ("DHFR",          3.00, 3000, 0.247,   3.0, 3, "Hydride"),
     ("TSase",         0.80, 2950, 0.318,   6.0, 3, "Hydride"),
     ("MAO",           0.50, 2950, 0.345,   8.0, 3, "Hydride"),
-    ("bc1",           1.50, 3300, 0.250,   3.5, 3, "Proton/O-H"),
     ("PhOH-self",     1.50, 3000, 0.279,   4.1, 3, "Proton/O-H"),
     ("RNR-3FY",       0.50, 3200, 0.303,   6.0, 3, "Proton/O-H"),
     ("RNR-2FY",       0.40, 3200, 0.287,   5.0, 3, "Proton/O-H"),
-    ("MR",            0.80, 2900, 0.440,  25.0, 3, "Flavin"),
+    # RETRACTED 2026-07: "bc1" (cytochrome bc1 Qo site) and "MR" (morphinone
+    # reductase) removed — their experimental KIE values could not be traced to
+    # a verifiable primary measurement. Benchmark is 26 systems, not 28.
+    # Do not reinstate without a verified primary source. See systems.py.
     ("PETNR",         0.80, 2900, 0.315,   5.4, 3, "Flavin"),
     ("GOx",           0.80, 2900, 0.354,   8.3, 3, "Flavin"),
 ]
@@ -195,7 +197,7 @@ def commitment_factor_northrop(kie_exp, kie_intrinsic):
 
 def main():
     print("=" * 90)
-    print("UNIFIED MECHANISTIC MAP — 28-System PCET Benchmark")
+    print(f"UNIFIED MECHANISTIC MAP — {len(SYSTEMS)}-System PCET Benchmark")
     print("=" * 90)
 
     # ── Part 1: Swain-Schaad analysis ─────────────────────────────────────
@@ -241,12 +243,12 @@ def main():
     print(f"Swain-Schaad summary:")
     print(f"  ρ_na range:  {rho_nas.min():.3f} – {rho_nas.max():.3f}  (pure FC, below semiclassical ✓)")
     print(f"  ρ_uni range: {rho_uns.min():.3f} – {rho_uns.max():.3f}  (unified, approaching 3.34)")
-    print(f"  Systems with ρ_uni > 3.0: {(rho_uns > 3.0).sum()}/28")
-    print(f"  Systems with ρ_uni > 3.34 (supra-SC): {(rho_uns > 3.34).sum()}/28")
+    print(f"  Systems with ρ_uni > 3.0: {(rho_uns > 3.0).sum()}/{len(SYSTEMS)}")
+    print(f"  Systems with ρ_uni > 3.34 (supra-SC): {(rho_uns > 3.34).sum()}/{len(SYSTEMS)}")
 
     finite_Cf = Cfs[np.isfinite(Cfs)]
     print(f"\nCommitment factor summary (Northrop equation, KIE_int = KIE_ad):")
-    print(f"  Systems with finite Cf (KIE_exp < KIE_ad): {np.isfinite(Cfs).sum()}/28")
+    print(f"  Systems with finite Cf (KIE_exp < KIE_ad): {np.isfinite(Cfs).sum()}/{len(SYSTEMS)}")
     if len(finite_Cf) > 0:
         print(f"  Cf range:  {finite_Cf.min():.2f} – {finite_Cf.max():.2f}")
         print(f"  Cf > 1 (commitment-dominated): {(finite_Cf > 1.0).sum()} systems")
@@ -429,11 +431,11 @@ def main():
 
     plt.suptitle(
         "Mechanistic Map: Adiabaticity, Swain-Schaad Exponent, and Commitment Factors\n"
-        "across 28 Enzyme PCET Systems",
+        f"across {len(SYSTEMS)} Enzyme PCET Systems",
         fontsize=11, y=1.01
     )
 
-    out = "pcet_engine/benchmarks/figures/mechanistic_map.pdf"
+    out = "packages/pcet_engine/benchmarks/figures/mechanistic_map.pdf"
     plt.savefig(out, dpi=150, bbox_inches="tight")
     plt.savefig(out.replace(".pdf", ".png"), dpi=150, bbox_inches="tight")
     print(f"\nFigures saved: {out}")

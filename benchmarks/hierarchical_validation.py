@@ -3,7 +3,7 @@
 Motivation
 ----------
 The pooled LOO regression delta_0 = a + b*d_DA fails across chemistry
-(4.1x mean error on the 19 non-SLO-1 systems, worse than the 2.0x ZPE
+(pooled LOO fails across chemistry on the non-SLO-1 systems, worse than the ZPE
 ceiling) because each mechanistic class sits at a different delta_0 offset
 at a given d_DA: the proton-potential shape (single- vs double-well, donor/
 acceptor atom identity) differs by class.  The pooled fit mixes these and
@@ -17,10 +17,10 @@ structure* by fitting a hierarchical (ANCOVA / fixed-effects) model
 with ONE intercept per mechanistic class and a SINGLE shared slope b
 borrowed across all classes.  Prediction uses (class label, d_DA), both
 known a priori from structure; no per-system KIE fitting.  Parameters:
-5 class intercepts + 1 slope = 6, versus 28 per-system delta_0 values.
+5 class intercepts + 1 slope = 6, versus 26 per-system delta_0 values.
 
 Evaluation is strict leave-one-out: each system is held out, the model is
-refit on the other 27, delta_0 is predicted for the held-out system, and the
+refit on the other 25, delta_0 is predicted for the held-out system, and the
 vibronic KIE is computed with that predicted delta_0 and compared to
 experiment.  Baselines: classical Marcus (KIE=1), the parameter-free ZPE
 ceiling, and the pooled (single-intercept) LOO regression.
@@ -47,9 +47,9 @@ CLASSES = {
         "SLO-1-I553F", "TauD",
     ],
     "Cu HAT": ["PHM", "DβH"],
-    "flavoenzyme": ["AADH", "MADH", "CAO", "MAO", "GOx", "MR", "PETNR"],
+    "flavoenzyme": ["AADH", "MADH", "CAO", "MAO", "GOx", "PETNR"],
     "hydride": ["LADH", "DHFR", "TSase"],
-    "tyrosyl/phenoxyl": ["RNR", "RNR-3FY", "RNR-2FY", "PhOH-self", "GO", "bc1"],
+    "tyrosyl/phenoxyl": ["RNR", "RNR-3FY", "RNR-2FY", "PhOH-self", "GO"],
 }
 NAME2CLASS = {n: c for c, ns in CLASSES.items() for n in ns}
 
@@ -136,8 +136,8 @@ def run(temperature: float = 298.15, verbose: bool = True) -> dict:
 
     nonslo = [r for r in rows if not r["name"].startswith("SLO-1")]
     summary = {
-        "all28": {k: mae(rows, k) for k in ("le_hier", "le_pool", "le_zpe")},
-        "nonslo19": {k: mae(nonslo, k) for k in ("le_hier", "le_pool", "le_zpe")},
+        "all26": {k: mae(rows, k) for k in ("le_hier", "le_pool", "le_zpe")},
+        "nonslo17": {k: mae(nonslo, k) for k in ("le_hier", "le_pool", "le_zpe")},
     }
 
     if verbose:
@@ -155,15 +155,15 @@ def run(temperature: float = 298.15, verbose: bool = True) -> dict:
                   f"{r['KIE_pool']:9.1f}{r['KIE_zpe']:8.1f}{abs(r['le_hier']):9.2f}")
         print("-" * 92)
         s = summary
-        print(f"{'ALL 28':34s} mean|log10|: "
-              f"hier={s['all28']['le_hier']:.3f}  pool={s['all28']['le_pool']:.3f}  "
-              f"ZPE={s['all28']['le_zpe']:.3f}")
-        print(f"{'19 non-SLO-1 (cross-chemistry)':34s} mean|log10|: "
-              f"hier={s['nonslo19']['le_hier']:.3f}  pool={s['nonslo19']['le_pool']:.3f}  "
-              f"ZPE={s['nonslo19']['le_zpe']:.3f}")
-        print(f"  (hier factor = {10**s['nonslo19']['le_hier']:.2f}x ; "
-              f"pool = {10**s['nonslo19']['le_pool']:.2f}x ; "
-              f"ZPE = {10**s['nonslo19']['le_zpe']:.2f}x)")
+        print(f"{'ALL 26':34s} mean|log10|: "
+              f"hier={s['all26']['le_hier']:.3f}  pool={s['all26']['le_pool']:.3f}  "
+              f"ZPE={s['all26']['le_zpe']:.3f}")
+        print(f"{'17 non-SLO-1 (cross-chemistry)':34s} mean|log10|: "
+              f"hier={s['nonslo17']['le_hier']:.3f}  pool={s['nonslo17']['le_pool']:.3f}  "
+              f"ZPE={s['nonslo17']['le_zpe']:.3f}")
+        print(f"  (hier factor = {10**s['nonslo17']['le_hier']:.2f}x ; "
+              f"pool = {10**s['nonslo17']['le_pool']:.2f}x ; "
+              f"ZPE = {10**s['nonslo17']['le_zpe']:.2f}x)")
         # paired one-sided tests
         from scipy import stats
         ah = np.array([abs(r["le_hier"]) for r in nonslo])
@@ -179,9 +179,9 @@ def run(temperature: float = 298.15, verbose: bool = True) -> dict:
             print(f"    {c:18s} n={len(cr):2d}  {mae(cr,'le_hier'):.3f} "
                   f"(within 2x: {sum(abs(r['le_hier'])<math.log10(2) for r in cr)}/{len(cr)})")
         within2 = sum(abs(r["le_hier"]) < math.log10(2) for r in rows)
-        print(f"  ALL 28 within 2x (hier): {within2}/28 ; "
-              f"pool: {sum(abs(r['le_pool'])<math.log10(2) for r in rows)}/28 ; "
-              f"ZPE: {sum(abs(r['le_zpe'])<math.log10(2) for r in rows)}/28")
+        print(f"  ALL 26 within 2x (hier): {within2}/26 ; "
+              f"pool: {sum(abs(r['le_pool'])<math.log10(2) for r in rows)}/26 ; "
+              f"ZPE: {sum(abs(r['le_zpe'])<math.log10(2) for r in rows)}/26")
         print("=" * 92)
 
     return {"rows": rows, "summary": summary}

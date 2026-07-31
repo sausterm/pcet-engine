@@ -90,7 +90,7 @@ The per-system calibration method (fit log(k) vs d_DA on known variants) works b
 
 ## Data Files
 
-Crystal structures downloaded to: `pcet_engine/data/pdb/`
+Crystal structures downloaded to: `packages/pcet_engine/data/pdb/`
 - ecDHFR: 1RX2.pdb, 4QLG.pdb, 4QLE.pdb, 4QLF.pdb
 - HLADH: 4DWV.pdb, 1HLD.pdb, 1A71.pdb
 

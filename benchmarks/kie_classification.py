@@ -36,7 +36,7 @@ SYSTEM_ATOMS = {
     "AADH": ("C", "N", None), "MADH": ("C", "N", None),
     "PHM": ("C", "O", "Cu"), "RNR": ("S", "C", None),
     "GO": ("C", "O", "Cu"), "LADH": ("C", "C", "Zn"),
-    "bc1": ("O", "N", None), "CAO": ("C", "N", None),
+    "CAO": ("C", "N", None),
     "DHFR": ("C", "C", None), "TSase": ("C", "C", None),
     "MAO": ("C", "N", None), "PhOH-self": ("O", "O", None),
     "GOx": ("C", "O", None),
@@ -47,8 +47,11 @@ SYSTEM_ATOMS = {
     # New systems
     "TauD":  ("C", "O", "Fe"),   # Fe(IV)=O, C-H taurine
     "DβH":   ("C", "O", "Cu"),   # CuB enzyme
-    "MR":    ("C", "N", None),   # NADPH->FMN hydride
     "PETNR": ("C", "N", None),   # NADPH->FMN hydride
+    # RETRACTED 2026-07: "bc1" (cytochrome bc1 Qo site) and "MR" (morphinone
+    # reductase) removed — their experimental KIE values could not be traced to
+    # a verifiable primary measurement. Benchmark is 26 systems, not 28.
+    # Do not reinstate without a verified primary source. See systems.py.
 }
 
 # Published gating from MD/QM-MM (with provenance flags)
@@ -63,7 +66,6 @@ PUBLISHED_GATING = {
     "RNR":         {"Omega": 200, "M_DA": 8.73, "method": "QM/MM-estimated"},
     "GO":          {"Omega": 300, "M_DA": 6.86, "method": "fitted"},
     "LADH":        {"Omega": 360, "M_DA": 5.74, "method": "fitted"},
-    "bc1":         {"Omega": 280, "M_DA": 7.47, "method": "fitted"},
     "CAO":         {"Omega": 330, "M_DA": 6.46, "method": "fitted"},
     "DHFR":        {"Omega": 380, "M_DA": 5.74, "method": "QM/MM"},
     "TSase":       {"Omega": 340, "M_DA": 5.74, "method": "fitted"},
@@ -80,8 +82,9 @@ PUBLISHED_GATING = {
     # New systems
     "TauD":  {"Omega": 200, "M_DA": 8.0,  "method": "estimated"},
     "DβH":   {"Omega": 260, "M_DA": 10.0, "method": "estimated"},
-    "MR":    {"Omega": 350, "M_DA": 5.74, "method": "estimated"},
     "PETNR": {"Omega": 320, "M_DA": 5.74, "method": "estimated"},
+    # RETRACTED 2026-07: "bc1" and "MR" gating entries removed with their
+    # benchmark systems (unverifiable experimental KIE). Do not reinstate.
 }
 
 # Experimental T-dependence data
@@ -98,9 +101,12 @@ EXPERIMENTAL_T_DEP = {
                 "gating_method": "QM/MM"},  # independent
     "GOx":     {"E_a_H": 3.8, "E_a_D": 4.5, "delta_Ea": 0.7, "class": "T-dependent",
                 "gating_method": "estimated"},  # CIRCULAR
-    # OYE family flavoenzymes (Scrutton group) — both T-dependent
-    "MR":      {"E_a_H": 5.5, "E_a_D": 8.5, "delta_Ea": 3.0, "class": "T-dependent",
-                "gating_method": "estimated"},  # CIRCULAR (estimated gating)
+    # OYE family flavoenzymes (Scrutton group) — T-dependent
+    # RETRACTED 2026-07: the "MR" (morphinone reductase) entry was removed along
+    # with the benchmark system; its experimental values could not be traced to a
+    # verifiable primary measurement. It was also dead weight here — MR is no
+    # longer in BENCHMARK_SYSTEMS, so it produced a spurious all-zero row in the
+    # Phase 3c table. Do not reinstate without a verified primary source.
     "PETNR":   {"E_a_H": 6.0, "E_a_D": 8.0, "delta_Ea": 2.0, "class": "T-dependent",
                 "gating_method": "estimated"},  # CIRCULAR
     # Thymidylate synthase: Agrawal, Hong, Mihai, Kohen, Biochemistry 2004, 43, 1998-2006
@@ -1019,7 +1025,7 @@ WHAT'S LIMITED
 1. The qualitative insight (sigma controls T-dependence) is known.
    Knapp & Klinman (2002), Hay & Scrutton (Nat Chem 2012), and SHS (JACS 2004)
    all discuss this physics. The new contribution is systematic computation
-   across 24 systems with a quantitative threshold derived from analytical theory.
+   across {n_sys} systems with a quantitative threshold derived from analytical theory.
 
 2. The gating prediction model has significant uncertainty (~50-100 cm^-1).
    The criterion is only as good as the predicted Omega_gating.
@@ -1051,7 +1057,7 @@ WHAT WOULD MAKE THIS PUBLISHABLE
    than "new criterion" — the physics is known, the systematic study is new.
 
 TARGET JOURNAL: J. Phys. Chem. B (Methods/Benchmark article)
-""".format(thresh=best_thresh))
+""".format(thresh=best_thresh, n_sys=len(data)))
 
 
 # =====================================================================

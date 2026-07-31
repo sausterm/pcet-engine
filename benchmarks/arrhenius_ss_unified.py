@@ -395,7 +395,7 @@ def main():
     ax2.set_ylim(1.5, 14)
 
     plt.tight_layout()
-    out = "pcet_engine/benchmarks/figures/arrhenius_ss.pdf"
+    out = "packages/pcet_engine/benchmarks/figures/arrhenius_ss.pdf"
     plt.savefig(out, dpi=150, bbox_inches="tight")
     plt.savefig(out.replace(".pdf", ".png"), dpi=150, bbox_inches="tight")
     print(f"\nFigures saved: {out}")

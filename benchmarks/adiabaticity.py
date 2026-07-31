@@ -1,5 +1,5 @@
 """
-Adiabaticity analysis for the 28-system PCET benchmark.
+Adiabaticity analysis for the 26-system PCET benchmark.
 
 Computes the proton-transfer adiabaticity parameter:
 
@@ -13,7 +13,7 @@ When kappa_p >> 1: adiabatic (Marcus-like, proton on single BO surface)
 When kappa_p ~ 0.1-1: intermediate (no clean computational treatment exists)
 
 This script:
-1. Computes kappa_p for all 28 benchmark systems
+1. Computes kappa_p for all 26 benchmark systems
 2. Plots them on a log axis colored by mechanistic class
 3. Checks whether prediction errors (Cat I/II systems) correlate with kappa_p
 4. Identifies which systems are in the intermediate regime
@@ -106,11 +106,13 @@ SYSTEMS = [
     ("DHFR",          3.00,  3000,  0.247,  3.0,     3,   "Hydride"),
     ("TSase",         0.80,  2950,  0.318,  6.0,     3,   "Hydride"),
     ("MAO",           0.50,  2950,  0.345,  8.0,     3,   "Hydride"),
-    ("bc1",           1.50,  3300,  0.250,  3.5,     3,   "Proton/O-H"),
     ("PhOH-self",     1.50,  3000,  0.279,  4.1,     3,   "Proton/O-H"),
     ("RNR-3FY",       0.50,  3200,  0.303,  6.0,     3,   "Proton/O-H"),
     ("RNR-2FY",       0.40,  3200,  0.287,  5.0,     3,   "Proton/O-H"),
-    ("MR",            0.80,  2900,  0.440,  25.0,    3,   "Flavin"),
+    # RETRACTED 2026-07: "bc1" (cytochrome bc1 Qo site) and "MR" (morphinone
+    # reductase) removed — their experimental KIE values could not be traced to
+    # a verifiable primary measurement. Benchmark is 26 systems, not 28.
+    # Do not reinstate without a verified primary source. See systems.py.
     ("PETNR",         0.80,  2900,  0.315,  5.4,     3,   "Flavin"),
     ("GOx",           0.80,  2900,  0.354,  8.3,     3,   "Flavin"),
 ]
@@ -185,7 +187,7 @@ def main():
     ax.set_xticks(x)
     ax.set_xticklabels(names, rotation=60, ha="right", fontsize=7)
     ax.set_ylabel(r"Adiabaticity parameter $\kappa_p = V_\mathrm{el}/\hbar\omega_H$")
-    ax.set_title("Proton-transfer adiabaticity across 28 systems")
+    ax.set_title("Proton-transfer adiabaticity across 26 systems")
     ax.legend(fontsize=8, loc="upper right")
 
     # class color legend
@@ -221,7 +223,7 @@ def main():
     ax2.legend(fontsize=8)
 
     plt.tight_layout()
-    out = "pcet_engine/benchmarks/figures/adiabaticity_map.pdf"
+    out = "packages/pcet_engine/benchmarks/figures/adiabaticity_map.pdf"
     plt.savefig(out, dpi=150, bbox_inches="tight")
     plt.savefig(out.replace(".pdf", ".png"), dpi=150, bbox_inches="tight")
     print(f"\nFigures saved: {out}")

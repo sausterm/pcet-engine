@@ -192,17 +192,12 @@ MODEL_SYSTEMS = {
         omega_AH=3000.0,
         angle_DHA=172.0,
     ),
-    "bc1": ModelSystem(
-        name="bc1",
-        donor_element="O",           # quinol O-H
-        acceptor_element="N",        # His nitrogen
-        r_DH=0.96,
-        r_AH=1.01,
-        d_DA=2.70,
-        omega_DH=3300.0,
-        omega_AH=3300.0,
-        angle_DHA=168.0,
-    ),
+    # RETRACTED 2026-07: the "bc1" (cytochrome bc1 Qo site) model system was
+    # removed along with its benchmark entry — the experimental KIE could not be
+    # traced to a verifiable primary measurement. The benchmark is 26 systems,
+    # not 28. Every MODEL_SYSTEMS key must have a matching BENCHMARK_SYSTEMS
+    # entry (the end-to-end pipeline tests pair them), so do not reinstate this
+    # without first restoring a verified primary source in systems.py.
     "CAO": ModelSystem(
         name="CAO",
         donor_element="C",

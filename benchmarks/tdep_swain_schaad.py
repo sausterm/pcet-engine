@@ -428,7 +428,7 @@ def main():
         fontsize=11, y=1.01
     )
 
-    out = "pcet_engine/benchmarks/figures/tdep_swain_schaad.pdf"
+    out = "packages/pcet_engine/benchmarks/figures/tdep_swain_schaad.pdf"
     plt.savefig(out, dpi=150, bbox_inches="tight")
     plt.savefig(out.replace(".pdf", ".png"), dpi=150, bbox_inches="tight")
     print(f"\nFigures saved: {out}")

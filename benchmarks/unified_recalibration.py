@@ -4,9 +4,9 @@ Self-consistent delta_0 recalibration under the unified LZ framework.
 The benchmark delta_0 values were calibrated so that the FULL nonadiabatic
 engine (multi-channel Boltzmann sum, SHS formalism) matches KIE_exp.  Here
 we find delta_0_uni such that the simplified unified KIE formula matches
-KIE_exp directly, for all 24 non-floor-binding systems.
+KIE_exp directly, for all 23 non-floor-binding systems.
 
-For floor-binding systems (DHFR, LADH, bc1, PhOH-self), KIE_exp < KIE_floor,
+For floor-binding systems (DHFR, LADH, PhOH-self), KIE_exp < KIE_floor,
 so no real-valued delta_0 can satisfy KIE_uni = KIE_exp.  These systems must
 be commitment-limited; we calibrate delta_0_uni to match KIE_int = KIE_floor
 (the tightest compatible assumption) and report Cf_min separately.
@@ -139,11 +139,13 @@ SYSTEMS = [
     ("DHFR",        3.00, 3000, 0.247,   3.0, 3, "Hydride"),
     ("TSase",       0.80, 2950, 0.318,   6.0, 3, "Hydride"),
     ("MAO",         0.50, 2950, 0.345,   8.0, 3, "Hydride"),
-    ("bc1",         1.50, 3300, 0.250,   3.5, 3, "Proton/O-H"),
     ("PhOH-self",   1.50, 3000, 0.279,   4.1, 3, "Proton/O-H"),
     ("RNR-3FY",     0.50, 3200, 0.303,   6.0, 3, "Proton/O-H"),
     ("RNR-2FY",     0.40, 3200, 0.287,   5.0, 3, "Proton/O-H"),
-    ("MR",          0.80, 2900, 0.440,  25.0, 3, "Flavin"),
+    # RETRACTED 2026-07: "bc1" (cytochrome bc1 Qo site) and "MR" (morphinone
+    # reductase) removed — their experimental KIE values could not be traced to
+    # a verifiable primary measurement. Benchmark is 26 systems, not 28.
+    # Do not reinstate without a verified primary source. See systems.py.
     ("PETNR",       0.80, 2900, 0.315,   5.4, 3, "Flavin"),
     ("GOx",         0.80, 2900, 0.354,   8.3, 3, "Flavin"),
 ]
@@ -203,13 +205,14 @@ def main():
     delta_pcts = np.array(delta_fracs)
 
     print(f"\n{'─'*70}")
-    print(f"Non-floor-binding systems (24/28):")
+    n_nfb = len(d0_na_arr)
+    print(f"Non-floor-binding systems ({n_nfb}/{len(SYSTEMS)}):")
     print(f"  Mean δ₀_na  = {d0_na_arr.mean():.4f} Å  (σ = {d0_na_arr.std():.4f})")
     print(f"  Mean δ₀_uni = {d0_uni_arr.mean():.4f} Å  (σ = {d0_uni_arr.std():.4f})")
     print(f"  Mean Δδ₀    = {(d0_uni_arr-d0_na_arr).mean():+.4f} Å  "
           f"({delta_pcts.mean():+.1f}%)")
-    print(f"  δ₀_uni > δ₀_na: {(d0_uni_arr > d0_na_arr).sum()}/24 systems")
-    print(f"  δ₀_uni < δ₀_na: {(d0_uni_arr < d0_na_arr).sum()}/24 systems")
+    print(f"  δ₀_uni > δ₀_na: {(d0_uni_arr > d0_na_arr).sum()}/{n_nfb} systems")
+    print(f"  δ₀_uni < δ₀_na: {(d0_uni_arr < d0_na_arr).sum()}/{n_nfb} systems")
     print(f"\nPhysical interpretation:")
     print(f"  Systems where δ₀_uni > δ₀_na: nonadiabatic model UNDERESTIMATES")
     print(f"    tunneling distance needed to explain KIE_exp (adiabatic contribution")
@@ -284,7 +287,7 @@ def main():
              color="firebrick", style="italic")
 
     plt.tight_layout()
-    out = "pcet_engine/benchmarks/figures/unified_recalibration.pdf"
+    out = "packages/pcet_engine/benchmarks/figures/unified_recalibration.pdf"
     plt.savefig(out, dpi=150, bbox_inches="tight")
     plt.savefig(out.replace(".pdf", ".png"), dpi=150, bbox_inches="tight")
     print(f"\nFigures saved: {out}")

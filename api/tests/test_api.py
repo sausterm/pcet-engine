@@ -60,11 +60,14 @@ def test_benchmarks():
     resp = client.get("/v1/benchmarks")
     assert resp.status_code == 200
     data = resp.json()
-    assert len(data) == 15
+    # 26 systems. "bc1" and "MR" were retracted 2026-07 for unverifiable
+    # experimental data — do not re-add them to this expected set.
+    assert len(data) == 26
     names = {s["name"] for s in data}
     assert {"SLO-1", "AADH", "MADH", "PHM", "RNR"}.issubset(names)
     assert {"SLO-1-L546A", "SLO-1-L754A", "SLO-1-DM"}.issubset(names)
-    assert {"GO", "LADH", "bc1", "CAO", "DHFR", "TSase", "MAO"}.issubset(names)
+    assert {"GO", "LADH", "CAO", "DHFR", "TSase", "MAO"}.issubset(names)
+    assert not {"bc1", "MR"} & names
     for sys in data:
         assert sys["KIE_pred"] > 0
         assert sys["k_H_pred"] > 0

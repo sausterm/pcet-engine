@@ -12,7 +12,7 @@ Goal: predictive model for gating parameters from crystal structure alone.
 
 References:
     Compiled from Hammes-Schiffer, Scrutton/Hay, Klinman, Kohen, Bollinger/Krebs groups.
-    See pcet_engine/data/published_gating_params.json for full citations.
+    See packages/pcet_engine/data/published_gating_params.json for full citations.
 """
 
 import json
@@ -377,9 +377,13 @@ def apply_to_benchmark_systems(verbose: bool = True) -> dict:
         "AADH": ("C", "N", None), "MADH": ("C", "N", None),
         "PHM": ("C", "O", "Cu"), "RNR": ("S", "C", None),
         "GO": ("C", "O", "Cu"), "LADH": ("C", "C", "Zn"),
-        "bc1": ("O", "N", None), "CAO": ("C", "N", None),
+        "CAO": ("C", "N", None),
         "DHFR": ("C", "C", None), "TSase": ("C", "C", None),
         "MAO": ("C", "N", None),
+        # RETRACTED 2026-07: "bc1" (cytochrome bc1 Qo site) and "MR" (morphinone
+        # reductase) removed — their experimental KIE values could not be traced
+        # to a verifiable primary measurement. Benchmark is 26 systems, not 28.
+        # Do not reinstate without a verified primary source. See systems.py.
     }
 
     engine = PCETRateEngine(temperature=298.15)

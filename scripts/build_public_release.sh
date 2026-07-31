@@ -11,7 +11,7 @@
 set -euo pipefail
 
 VERSION="0.1.0"
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # pcet_engine/
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # packages/pcet_engine/
 DEST_ROOT="${SRC}/dist"
 DEST="${DEST_ROOT}/pcet-engine"
 
@@ -64,6 +64,14 @@ done
 # Re-add only this build script under scripts/ so the release documents how it
 # was assembled (deploy.sh is intentionally omitted).
 cp "${SRC}/scripts/build_public_release.sh" "${DEST}/scripts/build_public_release.sh"
+
+# paper/ is excluded wholesale (manuscript build tree), but the drift guard is
+# the one file from it that belongs in a public release: tests/test_paper_numbers.py
+# invokes it, and it is the control that recomputes every asserted manuscript
+# number from benchmarks/systems.py. Shipping it keeps the suite green in the
+# public tree and lets a reader verify the control rather than take it on trust.
+mkdir -p "${DEST}/paper"
+cp "${SRC}/paper/recompute_paper_numbers.py" "${DEST}/paper/recompute_paper_numbers.py"
 
 echo ">> Pruning caches / artifacts"
 find "${DEST}" -name "__pycache__" -type d -prune -exec rm -rf {} +
